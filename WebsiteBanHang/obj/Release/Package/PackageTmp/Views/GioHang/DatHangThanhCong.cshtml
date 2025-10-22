@@ -1,0 +1,16 @@
+﻿@{
+    ViewBag.Title = "Hoàn tất đơn hàng";
+    Layout = "~/Views/Layout/_LayoutCommon.cshtml";
+
+    var donHang = ViewBag.DonHang as WebsiteBanHang.Models.DonDatHang;
+    var chiTiet = ViewBag.ChiTiet as List<WebsiteBanHang.Models.ChiTietDonDatHang>;
+}
+
+<h2>✅ Cảm ơn bạn đã đặt hàng!</h2>
+
+@*<h3>Thông tin đơn hàng:</h3>
+<p><strong>Mã đơn hàng:</strong> @donHang.MaDDH</p>
+<p><strong>Ngày đặt:</strong> @(donHang.NgayDat.HasValue ? donHang.NgayDat.Value.ToString("dd/MM/yyyy HH:mm") : "Không rõ")</p>
+<p><strong>Trạng thái:</strong> @(donHang.DaThanhToan.GetValueOrDefault() ? "Đã thanh toán" : "Chưa thanh toán")</p>*@
+
+

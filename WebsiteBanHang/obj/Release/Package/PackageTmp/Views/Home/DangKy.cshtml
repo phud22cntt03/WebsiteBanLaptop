@@ -1,0 +1,207 @@
+﻿@using CaptchaMvc.HtmlHelpers
+@using CaptchaMvc
+@model WebsiteBanHang.Models.ThanhVien
+
+@{
+    ViewBag.Title = "DangKy";
+    Layout = "~/Views/Layout/RegisterLayout.cshtml";
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const fields = [
+                {
+                    id: 'HoTen',
+                    validate: (value) => value.trim().length >= 5,
+                    message: 'Họ và tên phải có ít nhất 6 ký tự.'
+                },
+                {
+                    id: 'DiaChi',
+                    validate: (value) => value.trim().length >= 5,
+                    message: 'Địa chỉ phải có ít nhất 5 ký tự.'
+                },
+                {
+                    id: 'Email',
+                    validate: (value) => /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(value.trim()),
+                    message: 'Email không hợp lệ.'
+                },
+                {
+                    id: 'SoDienThoai',
+                    validate: (value) => /^[0-9]{10,}$/.test(value.trim()),
+                    message: 'Số điện thoại phải gồm ít nhất 10 chữ số và chỉ chứa số.'
+                },
+                {
+                    id: 'TaiKhoan',
+                    validate: (value) => /^[A-Za-z0-9]{6,}$/.test(value.trim()),
+                    message: 'Tài khoản phải từ 6 ký tự, không dấu cách và không ký tự đặc biệt.'
+                },
+                {
+                    id: 'MatKhau',
+                    validate: (value) => /^(?=.*[A-Za-z])(?=.*\d)(?=.*[\W_])[^\s]{6,}$/.test(value.trim()),
+                    message: 'Mật khẩu phải từ 6 ký tự, có chữ, số, ký tự đặc biệt và không dấu cách.'
+                }
+            ];
+
+            const form = document.getElementById('formDangKy');
+
+            // Validate từng field khi nhập
+            fields.forEach(field => {
+                const input = document.getElementById(field.id);
+                if (input) {
+                    input.addEventListener('input', () => {
+                        const existing = input.parentNode.querySelector('.js-error');
+                        if (existing) existing.remove();
+
+                        if (!field.validate(input.value)) {
+                            const span = document.createElement('span');
+                            span.className = 'js-error';
+                            span.style.color = '#DC143C';
+                            span.style.display = 'block';
+                            span.style.marginTop = '5px';
+                            span.innerText = field.message;
+                            input.parentNode.appendChild(span);
+                        }
+                    });
+                }
+            });
+
+            // Validate mật khẩu nhập lại khi gõ
+            const password = document.getElementById("MatKhau");
+            const retypePassword = document.getElementById("NhapLaiMatKhau");
+
+            retypePassword.addEventListener('input', function () {
+                const existing = retypePassword.parentNode.querySelector('.js-error');
+                if (existing) existing.remove();
+
+                if (retypePassword.value !== password.value) {
+                    const span = document.createElement('span');
+                    span.className = 'js-error';
+                    span.style.color = '#DC143C';
+                    span.style.display = 'block';
+                    span.style.marginTop = '5px';
+                    span.innerText = 'Mật khẩu nhập lại không khớp.';
+                    retypePassword.parentNode.appendChild(span);
+                }
+            });
+
+            // Khi submit form
+            form.addEventListener('submit', function (e) {
+                let isValid = true;
+                document.querySelectorAll('.js-error').forEach(el => el.remove());
+
+                // Validate từng field
+                fields.forEach(field => {
+                    const input = document.getElementById(field.id);
+                    if (input && !field.validate(input.value)) {
+                        const span = document.createElement('span');
+                        span.className = 'js-error';
+                        span.style.color = '#DC143C';
+                        span.style.display = 'block';
+                        span.style.marginTop = '5px';
+                        span.innerText = field.message;
+                        input.parentNode.appendChild(span);
+                        isValid = false;
+                    }
+                });
+
+                // Kiểm tra mật khẩu nhập lại
+                if (retypePassword.value !== password.value) {
+                    const span = document.createElement('span');
+                    span.className = 'js-error';
+                    span.style.color = '#DC143C';
+                    span.style.display = 'block';
+                    span.style.marginTop = '5px';
+                    span.innerText = 'Mật khẩu nhập lại không khớp.';
+                    retypePassword.parentNode.appendChild(span);
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    e.preventDefault(); // Ngăn submit nếu có lỗi
+                }
+            });
+        });
+    </script>
+}
+
+<style>
+    .register-bottom-grid input[type="text"],
+    .register-bottom-grid input[type="password"],
+    .register-top-grid input[type="text"],
+    .register-top-grid input[type="password"] {
+        width: 100%;
+        padding: 1em;
+        margin: 1em 0;
+        background: none;
+        outline: none;
+        border: 1px solid #A09F9F;
+        -webkit-appearance: none;
+    }
+</style>
+
+<div class="container">
+    <div class="register">
+        <h1>Đăng ký thành viên</h1>
+        @using (Html.BeginForm("DangKy", "Home", FormMethod.Post, new { id = "formDangKy" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            <div class="col-md-6 register-top-grid">
+                <h3>Thông tin cá nhân</h3>
+                <div>
+                    <span>@Html.LabelFor(m => m.HoTen)</span>
+                    @Html.TextBoxFor(m => m.HoTen, new { @id = "HoTen" })
+                    @Html.ValidationMessageFor(m => m.HoTen, "", new { @style = "color:#DC143C;" })
+                </div>
+                <div>
+                    <span>@Html.LabelFor(m => m.DiaChi)</span>
+                    @Html.TextBoxFor(m => m.DiaChi, new { @id = "DiaChi" })
+                    @Html.ValidationMessageFor(m => m.DiaChi, "", new { @style = "color:#DC143C;" })
+                </div>
+                <div>
+                    <span>@Html.LabelFor(m => m.Email)</span>
+                    @Html.TextBoxFor(m => m.Email, new { @id = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @style = "color:#DC143C;" })
+                </div>
+                <div>
+                    <span>@Html.LabelFor(m => m.SoDienThoai)</span>
+                    @Html.TextBoxFor(m => m.SoDienThoai, new { @id = "SoDienThoai" })
+                    @Html.ValidationMessageFor(m => m.SoDienThoai, "", new { @style = "color:#DC143C;" })
+                </div>
+                <div>
+                    <span>@Html.LabelFor(m => m.CauHoi)</span>
+                    @Html.DropDownList("CauHoi", null, "Chọn câu hỏi")
+                </div>
+                <div>
+                    @Html.TextBoxFor(m => m.CauTraLoi)
+                    @Html.ValidationMessageFor(m => m.CauTraLoi, "", new { @style = "color:#DC143C;" })
+                </div>
+            </div>
+
+            <div class="col-md-6 register-bottom-grid">
+                <h3>Thông tin đăng nhập</h3>
+                <div>
+                    <span>@Html.LabelFor(m => m.TaiKhoan)</span>
+                    @Html.TextBoxFor(m => m.TaiKhoan, new { @id = "TaiKhoan" })
+                    @Html.ValidationMessageFor(m => m.TaiKhoan, "", new { @style = "color:#DC143C;" })
+                </div>
+                <div>
+                    <span>@Html.LabelFor(m => m.MatKhau)</span>
+                    @Html.PasswordFor(m => m.MatKhau, new { @id = "MatKhau" })
+                    @Html.ValidationMessageFor(m => m.MatKhau, "", new { @style = "color:#DC143C;" })
+                </div>
+                <div>
+                    <span>Nhập lại mật khẩu</span>
+                    <input type="password" id="NhapLaiMatKhau" name="NhapLaiMatKhau" />
+                </div>
+                <div>
+                    @Html.Captcha(5)<br />
+                    <span style="color:crimson">@ViewBag.ThongBao</span>
+                </div>
+                <input type="submit" value="Xác nhận" />
+            </div>
+            <div class="clearfix"></div>
+        }
+    </div>
+</div>
